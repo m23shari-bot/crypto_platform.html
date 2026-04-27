@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة كريبتو تريد للعملات الرقمية</title>
+    <style>
+        :root {
+            --bg-dark: #121826;
+            --bg-panel: #1e2536;
+            --primary: #2962ff;
+            --accent: #00d09c;
+            --danger: #ff4d4d;
+            --text-main: #ffffff;
+            --text-muted: #848e9c;
+            --border: #2b3649;
+            --hover: #2b3649;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar القائمة الجانبية */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-panel);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            transition: 0.3s;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            margin-bottom: 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--hover);
+            color: var(--text-main);
+        }
+
+        .nav-icon {
+            font-size: 18px;
+        }
+
+        /* المحتوى الرئيسي */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .header {
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            background-color: var(--bg-dark);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .balance-display {
+            background-color: var(--bg-panel);
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        /* الأقسام Sections */
+        .section {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* بطاقات الإحصائيات */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: var(--bg-panel);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-title {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .stat-change {
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .text-green { color: var(--accent); }
+        .text-red { color: var(--danger); }
+
+        /* الرسم البياني */
+        .chart-container {
+            background-color: var(--bg-panel);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            margin-bottom: 30px;
+            height: 350px;
+            position: relative;
+        }
+        
+        canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* واجهة التداول Trading Interface */
+        .trade-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .market-list {
+            background-color: var(--bg-panel);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .table-header, .table-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table-header {
+            background-color: rgba(255,255,255,0.05);
+            font-weight: bold;
+            color: var(--text-muted);
+        }
+
+        .table-row:hover {
+            background-color: var(--hover);
+            cursor: pointer;
+        }
+
+        .trade-form {
+            background-color: var(--bg-panel);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            height: fit-content;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: var(--bg-dark);
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .tab-btn.active.buy { background-color: var(--accent); color: #000; }
+        .tab-btn.active.sell { background-color: var(--danger); color: #fff; }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            padding-left: 50px; /* Space for currency label */
+        }
+        
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .currency-label {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-buy { background-color: var(--accent); color: #000; }
+        .btn-buy:hover { background-color: #00b084; }
+        
+        .btn-sell { background-color: var(--danger); color: #fff; }
+        .btn-sell:hover { background-color: #e60000; }
+
+        /* المحفظة Wallet */
+        .wallet-actions {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .wallet-card {
+            flex: 1;
+            background-color: var(--bg-panel);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .wallet-icon {
+            font-size: 30px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .wallet-form-container {
+            display: none;
+            background-color: var(--bg-panel);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-top: 20px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background-color: var(--bg-panel);
+            color: #fff;
+            padding: 15px 25px;
+            border-radius: 8px;
+            border-right: 4px solid var(--accent);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transform: translateY(100px);
+            transition: 0.3s;
+            z-index: 1000;
+        }
+        
+        .toast.show { transform: translateY(0); }
+        .toast.error { border-right-color: var(--danger); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body { flex-direction: column; overflow: auto; }
+            .sidebar { width: 100%; height: auto; flex-direction: row; align-items: center; justify-content: space-between; padding: 10px 20px; }
+            .nav-menu { display: flex; gap: 10px; overflow-x: auto; }
+            .nav-link span { display: none; } /* Hide text on mobile */
+            .trade-layout { grid-template-columns: 1fr; }
+            .logo { margin-bottom: 0; font-size: 18px; }
+            .main-content { overflow: visible; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- القائمة الجانبية -->
+    <aside class="sidebar">
+        <div class="logo">
+            <span style="font-size: 24px;">⚡</span> كريبتو تريد
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a class="nav-link active" onclick="switchTab('dashboard', this)">
+                    <span class="nav-icon">📊</span> <span>لوحة التحكم</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" onclick="switchTab('markets', this)">
+                    <span class="nav-icon">📈</span> <span>التداول</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" onclick="switchTab('wallet', this)">
+                    <span class="nav-icon">💼</span> <span>المحفظة</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" onclick="switchTab('history', this)">
+                    <span class="nav-icon">🕒</span> <span>السجل</span>
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content">
+        <!-- الرأس -->
+        <header class="header">
+            <h2 id="page-title">لوحة التحكم</h2>
+            <div class="user-info">
+                <div class="balance-display">
+                    الرصيد: <span id="header-balance" class="text-green">10,000.00</span> $
+                </div>
+                <div class="avatar">U</div>
+            </div>
+        </header>
+
+        <!-- قسم لوحة التحكم -->
+        <section id="dashboard" class="section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-title">إجمالي الأصول (USD)</div>
+                    <div class="stat-value" id="total-assets">$10,000.00</div>
+                    <div class="stat-change text-green">+2.4% (24 ساعة)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">أرباح اليوم غير المحققة</div>
+                    <div class="stat-value text-green" id="daily-pnl">+$0.00</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">العملات المملوكة</div>
+                    <div class="stat-value" id="coins-owned-count">0</div>
+                    <div class="stat-change">عملات مختلفة</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 style="position: absolute; top: 20px; right: 20px;">تحليل السوق (BTC/USD)</h3>
+                <canvas id="marketChart"></canvas>
+            </div>
+
+            <h3>أحدث التغييرات في السوق</h3>
+            <div class="market-list" style="margin-top: 15px;">
+                <div class="table-header">
+                    <span>العملة</span>
+                    <span>السعر (USD)</span>
+                    <span>التغير 24س</span>
+                </div>
+                <div id="dashboard-market-list">
+                    <!-- سيتم ملؤه بالجافاسكربت -->
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم التداول -->
+        <section id="markets" class="section">
+            <div class="trade-layout">
+                <!-- قائمة الأسواق -->
+                <div>
+                    <h3 style="margin-bottom: 15px;">الأسواق المتاحة</h3>
+                    <div class="market-list" id="full-market-list">
+                        <!-- قائمة كاملة -->
+                    </div>
+                    
+                    <div class="chart-container" style="height: 300px; margin-top: 20px;">
+                        <h3 id="chart-title">تحليل: BTC</h3>
+                        <canvas id="tradeChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- نموذج التداول -->
+                <div class="trade-form">
+                    <div class="tabs">
+                        <button class="tab-btn active buy" onclick="setTradeMode('buy')">شراء</button>
+                        <button class="tab-btn sell" onclick="setTradeMode('sell')">بيع</button>
+                    </div>
+
+                    <div class="input-group">
+                        <label>زوج العملات</label>
+                        <select id="trade-pair" style="width: 100%; padding: 10px; background: var(--bg-dark); color: #fff; border: 1px solid var(--border); border-radius: 8px;">
+                            <option value="BTC">Bitcoin (BTC)</option>
+                            <option value="ETH">Ethereum (ETH)</option>
+                            <option value="SOL">Solana (SOL)</option>
+                            <option value="DOGE">Dogecoin (DOGE)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>السعر (USD)</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="trade-price" readonly>
+                            <span class="currency-label">$</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>الكمية</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="trade-amount" placeholder="0.00" step="any" oninput="calculateTotal()">
+                            <span class="currency-label" id="amount-currency">BTC</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>المجموع الكلي</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="trade-total" placeholder="0.00" readonly>
+                            <span class="currency-label">$</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 15px; font-size: 13px; color: var(--text-muted);">
+                        المتاح: <span id="available-balance">10000.00</span> USD
+                    </div>
+
+                    <button id="trade-action-btn" class="action-btn btn-buy" onclick="executeTrade()">شراء</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم المحفظة -->
+        <section id="wallet" class="section">
+            <div class="wallet-actions">
+                <div class="wallet-card">
+                    <span class="wallet-icon">🏦</span>
+                    <h3>إيداع</h3>
+                    <p style="color: var(--text-muted); margin: 10px 0;">إضافة رصيد بالدولار الأمريكي إلى محفظتك</p>
+                    <button class="action-btn btn-buy" style="width: auto; padding: 10px 30px;" onclick="toggleWalletForm('deposit')">إيداع رصيد</button>
+                </div>
+                <div class="wallet-card">
+                    <span class="wallet-icon">💸</span>
+                    <h3>سحب</h3>
+                    <p style="color: var(--text-muted); margin: 10px 0;">سحب الأرباح إلى محفظة خارجية</p>
+                    <button class="action-btn btn-sell" style="width: auto; padding: 10px 30px;" onclick="toggleWalletForm('withdraw')">سحب رصيد</button>
+                </div>
+            </div>
+
+            <!-- نموذج الإيداع -->
+            <div id="deposit-form" class="wallet-form-container">
+                <h3 style="margin-bottom: 20px; text-align: center;">إيداع رصيد (محاكاة)</h3>
+                <div class="input-group">
+                    <label>اختر المبلغ</label>
+                    <div style="display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+                        <button onclick="setDepositAmount(100)" style="background: var(--hover); border: 1px solid var(--border); color: #fff; padding: 8px; border-radius: 4px; cursor: pointer;">100$</button>
+                        <button onclick="setDepositAmount(500)" style="background: var(--hover); border: 1px solid var(--border); color: #fff; padding: 8px; border-radius: 4px; cursor: pointer;">500$</button>
+                        <button onclick="setDepositAmount(1000)" style="background: var(--hover); border: 1px solid var(--border); color: #fff; padding: 8px; border-radius: 4px; cursor: pointer;">1000$</button>
+                        <button onclick="setDepositAmount(5000)" style="background: var(--hover); border: 1px solid var(--border); color: #fff; padding: 8px; border-radius: 4px; cursor: pointer;">5000$</button>
+                    </div>
+                    <div class="input-wrapper">
+                        <input type="number" id="deposit-amount" placeholder="أو أدخل مبلغ آخر">
+                    </div>
+                </div>
+                <button class="action-btn btn-buy" onclick="processDeposit()">تأكيد الإيداع</button>
+            </div>
+
+            <!-- نموذج السحب -->
+            <div id="withdraw-form" class="wallet-form-container">
+                <h3 style="margin-bottom: 20px; text-align: center;">سحب أرباح (محاكاة)</h3>
+                <div class="input-group">
+                    <label>عنوان المحفظة</label>
+                    <div class="input-wrapper">
+                        <input type="text" placeholder="0x..." style="padding-left: 15px;">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>المبلغ المراد سحبه ($)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="withdraw-amount" placeholder="0.00">
+                    </div>
+                </div>
+                <button class="action-btn btn-sell" onclick="processWithdraw()">تأكيد السحب</button>
+            </div>
+
+            <h3 style="margin-top: 30px;">أصولك الحالية</h3>
+            <div class="market-list" id="wallet-assets-list" style="margin-top: 15px;">
+                <!-- محفظة العملات -->
+            </div>
+        </section>
+
+        <!-- قسم السجل -->
+        <section id="history" class="section">
+            <h3>سجل المعاملات</h3>
+            <div class="market-list" style="margin-top: 15px;">
+                <div class="table-header">
+                    <span>النوع</span>
+                    <span>العملة</span>
+                    <span>الكمية</span>
+                    <span>السعر</span>
+                    <span>التاريخ</span>
+                </div>
+                <div id="transactions-list">
+                    <!-- السجل -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- رسائل التنبيه -->
+    <div id="toast" class="toast">تمت العملية بنجاح</div>
+
+    <script>
+        // --- 1. البيانات والحالة (State) ---
+        const state = {
+            balanceUSD: 10000.00,
+            holdings: {}, // { BTC: 0.5, ETH: 2.0 }
+            transactions: [],
+            currentTradeMode: 'buy', // 'buy' or 'sell'
+            selectedCoin: 'BTC'
+        };
+
+        // بيانات الأسعار الأولية (محاكاة)
+        const marketData = {
+            BTC: { price: 64230, change: 2.5, history: [] },
+            ETH: { price: 3450, change: 1.8, history: [] },
+            SOL: { price: 145, change: -0.5, history: [] },
+            DOGE: { price: 0.12, change: 5.2, history: [] },
+            BNB: { price: 590, change: 0.1, history: [] }
+        };
+
+        // توليد بيانات تاريخية للرسم البياني
+        Object.keys(marketData).forEach(coin => {
+            let current = marketData[coin].price;
+            for(let i=0; i<50; i++) {
+                marketData[coin].history.push(current);
+                // تقلبات عشوائية للماضي
+                current = current * (1 + (Math.random() * 0.04 - 0.02));
+            }
+        });
+
+        // --- 2. وظائف النظام الأساسية (System Logic) ---
+
+        function init() {
+            updateUI();
+            renderMarkets();
+            renderChart('marketChart', 'BTC');
+            renderChart('tradeChart', state.selectedCoin);
+            startLivePrices();
+        }
+
+        // تبديل التبويبات
+        function switchTab(tabId, element) {
+            // إخفاء الكل
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            
+            // إظهار المطلوب
+            document.getElementById(tabId).classList.add('active');
+            element.classList.add('active');
+            
+            // تحديث العنوان
+            const titles = {
+                'dashboard': 'لوحة التحكم',
+                'markets': 'سوق التداول',
+                'wallet': 'محفظتي',
+                'history': 'سجل العمليات'
+            };
+            document.getElementById('page-title').innerText = titles[tabId];
+            
+            if(tabId === 'wallet') renderWalletAssets();
+            if(tabId === 'history') renderHistory();
+        }
+
+        // محاكاة تغيير الأسعار الحية
+        function startLivePrices() {
+            setInterval(() => {
+                Object.keys(marketData).forEach(coin => {
+                    const volatility = (Math.random() * 0.002) - 0.001; // تذبذب 0.1%
+                    marketData[coin].price *= (1 + volatility);
+                    // تحديث التاريخ للرسم البياني
+                    marketData[coin].history.push(marketData[coin].price);
+                    if(marketData[coin].history.length > 50) marketData[coin].history.shift();
+                });
+                updateUI(); // تحديث الأرقام في الواجهة
+                // إذا كنا في صفحة التداول، حدث حقل السعر
+                if(document.getElementById('trade-price').value) {
+                    const selected = document.getElementById('trade-pair').value;
+                    document.getElementById('trade-price').value = marketData[selected].price.toFixed(2);
+                    calculateTotal();
+                }
+            }, 3000);
+        }
+
+        // تحديث واجهة المستخدم العامة
+        function updateUI() {
+            // الرصيد في الهيدر
+            document.getElementById('header-balance').innerText = formatMoney(state.balanceUSD);
+            document.getElementById('total-assets').innerText = formatMoney(state.balanceUSD); // تبسيط: لا نحسب قيمة العملات الرقمية الحالية في الإجمالي للتبسيط
+
+            // تحديث قائمة الأسواق (المدمجة)
+            const listHTML = Object.keys(marketData).map(coin => {
+                const data = marketData[coin];
+                const colorClass = data.change >= 0 ? 'text-green' : 'text-red';
+                const sign = data.change >= 0 ? '+' : '';
+                return `
+                    <div class="table-row" onclick="selectCoinForTrade('${coin}')">
+                        <span style="font-weight:bold; display:flex; align-items:center; gap:8px;">
+                            <span style="background:#333; padding:4px; border-radius:4px; font-size:10px;">${coin}</span>
+                            ${coin}/USD
+                        </span>
+                        <span>$${data.price.toFixed(2)}</span>
+                        <span class="${colorClass}">${sign}${data.change.toFixed(2)}%</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('dashboard-market-list').innerHTML = listHTML;
+            document.getElementById('full-market-list').innerHTML = `
+                <div class="table-header">
+                    <span>العملة</span> <span>السعر (USD)</span> <span>التغير 24س</span>
+                </div>
+            ` + listHTML;
+
+            // تحديث عدد العملات المملوكة
+            document.getElementById('coins-owned-count').innerText = Object.keys(state.holdings).filter(k => state.holdings[k] > 0).length;
+        }
+
+        // --- 3. منطق التداول (Trading Logic) ---
+
+        function setTradeMode(mode) {
+            state.currentTradeMode = mode;
+            
+            // تحديث الأزرار
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.tab-btn.${mode}`).classList.add('active');
+            
+            // تحديث زر الإجراء
+            const actionBtn = document.getElementById('trade-action-btn');
+            actionBtn.className = `action-btn btn-${mode}`;
+            actionBtn.innerText = mode === 'buy' ? 'شراء' : 'بيع';
+            
+            // تحديث الرصيد المعروض
+            updateTradeBalanceLabel();
+        }
+
+        function selectCoinForTrade(coin) {
+            state.selectedCoin = coin;
+            document.getElementById('trade-pair').value = coin;
+            document.getElementById('trade-price').value = marketData[coin].price.toFixed(2);
+            document.getElementById('amount-currency').innerText = coin;
+            document.getElementById('chart-title').innerText = `تحليل: ${coin}`;
+            renderChart('tradeChart', coin);
+            
+            // إذا كنا في لوحة التحكم، انتقل للتداول
+            switchTab('markets', document.querySelectorAll('.nav-link')[1]);
+        }
+
+        // تغيير زوج العملات من القائمة المنسدلة
+        document.getElementById('trade-pair').addEventListener('change', (e) => {
+            selectCoinForTrade(e.target.value);
+        });
+
+        function calculateTotal() {
+            const price = parseFloat(document.getElementById('trade-price').value);
+            const amount = parseFloat(document.getElementById('trade-amount').value);
+            const totalInput = document.getElementById('trade-total');
+            
+            if (!isNaN(price) && !isNaN(amount)) {
+                totalInput.value = (price * amount).toFixed(2);
+            } else {
+                totalInput.value = '';
+            }
+        }
+
+        function updateTradeBalanceLabel() {
+            const label = document.getElementById('available-balance');
+            if (state.currentTradeMode === 'buy') {
+                label.innerText = formatMoney(state.balanceUSD) + ' USD';
+            } else {
+                const amount = state.holdings[state.selectedCoin] || 0;
+                label.innerText = amount.toFixed(6) + ' ' + state.selectedCoin;
+            }
+        }
+
+        function executeTrade() {
+            const coin = state.selectedCoin;
+            const price = marketData[coin].price;
+            const amount = parseFloat(document.getElementById('trade-amount').value);
+            const total = parseFloat(document.getElementById('trade-total').value);
+
+            if (!amount || amount <= 0 || !total || total <= 0) {
+                showToast('الرجاء إدخال كميات صحيحة', true);
+                return;
+            }
+
+            if (state.currentTradeMode === 'buy') {
+                if (state.balanceUSD >= total) {
+                    // خصم الدولار وإضافة العملة
+                    state.balanceUSD -= total;
+                    state.holdings[coin] = (state.holdings[coin] || 0) + amount;
+                    addTransaction('شراء', coin, amount, price);
+                    showToast(`تم شراء ${amount} ${coin} بنجاح`);
+                } else {
+                    showToast('رصيد الدولار غير كافي', true);
+                    return;
+                }
+            } else {
+                // بيع
+                const owned = state.holdings[coin] || 0;
+                if (owned >= amount) {
+                    state.holdings[coin] -= amount;
+                    state.balanceUSD += total;
+                    addTransaction('بيع', coin, amount, price);
+                    showToast(`تم بيع ${amount} ${coin} بنجاح`);
+                } else {
+                    showToast(`رصيد ${coin} غير كافي`, true);
+                    return;
+                }
+            }
+
+            // تنظيف الحقول
+            document.getElementById('trade-amount').value = '';
+            document.getElementById('trade-total').value = '';
+            updateUI();
+            updateTradeBalanceLabel();
+        }
+
+        // --- 4. المحفظة والسحب/الإيداع (Wallet Logic) ---
+
+        function toggleWalletForm(type) {
+            document.getElementById('deposit-form').style.display = type === 'deposit' ? 'block' : 'none';
+            document.getElementById('withdraw-form').style.display = type === 'withdraw' ? 'block' : 'none';
+        }
+
+        function setDepositAmount(val) {
+            document.getElementById('deposit-amount').value = val;
+        }
+
+        function processDeposit() {
+            const amount = parseFloat(document.getElementById('deposit-amount').value);
+            if (amount > 0) {
+                state.balanceUSD += amount;
+                addTransaction('إيداع', 'USD', amount, 1);
+                showToast('تم إيداع المبلغ بنجاح');
+                document.getElementById('deposit-amount').value = '';
+                toggleWalletForm('none');
+                updateUI();
+            } else {
+                showToast('أدخل مبلغاً صحيحاً', true);
+            }
+        }
+
+        function processWithdraw() {
+            const amount = parseFloat(document.getElementById('withdraw-amount').value);
+            if (amount > 0 && amount <= state.balanceUSD) {
+                state.balanceUSD -= amount;
+                addTransaction('سحب', 'USD', amount, 1);
+                showToast('تم طلب السحب بنجاح');
+                document.getElementById('withdraw-amount').value = '';
+                toggleWalletForm('none');
+                updateUI();
+            } else {
+                showToast('رصيد غير كافي أو مبلغ غير صحيح', true);
+            }
+        }
+
+        function renderWalletAssets() {
+            const container = document.getElementById('wallet-assets-list');
+            let html = `
+                <div class="table-row">
+                    <span style="display:flex; align-items:center; gap:10px;">
+                        <span style="background:#008080; padding:5px; border-radius:50%;">$</span> USD
+                    </span>
+                    <span>${state.balanceUSD.toFixed(2)}</span>
+                    <span class="text-green">---</span>
+                </div>
+            `;
+
+            Object.keys(state.holdings).forEach(coin => {
+                if (state.holdings[coin] > 0) {
+                    const currentPrice = marketData[coin].price;
+                    const value = state.holdings[coin] * currentPrice;
+                    html += `
+                        <div class="table-row">
+                            <span style="display:flex; align-items:center; gap:10px;">
+                                <span style="background:#f7931a; padding:5px; border-radius:50%; font-size:10px; color:#000;">${coin[0]}</span> ${coin}
+                            </span>
+                            <span>${state.holdings[coin].toFixed(6)}</span>
+                            <span class="text-green">$${value.toFixed(2)}</span>
+                        </div>
+                    `;
+                }
+            });
+
+            container.innerHTML = `
+                <div class="table-header">
+                    <span>الأصل</span> <span>الرصيد</span> <span>القيمة بالدولار</span>
+                </div>
+            ` + html;
+        }
+
+        // --- 5. السجل (History) ---
+
+        function addTransaction(type, asset, amount, price) {
+            const now = new Date();
+            const timeStr = now.toLocaleDateString() + ' ' + now.toLocaleTimeString();
+            state.transactions.unshift({ type, asset, amount, price, time: timeStr });
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('transactions-list');
+            if (state.transactions.length === 0) {
+                container.innerHTML = '<div style="padding:20px; text-align:center; color:var(--text-muted);">لا توجد معاملات بعد</div>';
+                return;
+            }
+
+            const html = state.transactions.map(t => {
+                const colorClass = t.type === 'شراء' || t.type === 'إيداع' ? 'text-green' : 'text-red';
+                const totalVal = (t.amount * t.price).toFixed(2);
+                return `
+                    <div class="table-row">
+                        <span class="${colorClass}">${t.type}</span>
+                        <span>${t.asset}</span>
+                        <span>${t.amount.toFixed(4)}</span>
+                        <span>$${totalVal}</span>
+                        <span style="font-size:12px; color:var(--text-muted);">${t.time}</span>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = html;
+        }
+
+        // --- 6. أدوات مساعدة ورسوم بيانية ---
+
+        function formatMoney(amount) {
+            return amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.className = isError ? 'toast error show' : 'toast show';
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // رسم بياني بسيط باستخدام Canvas
+        function renderChart(canvasId, coinSymbol) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width = canvas.offsetWidth;
+            const height = canvas.height = canvas.offsetHeight;
+            const data = marketData[coinSymbol].history;
+
+            // مسح الكانفاس
+            ctx.clearRect(0, 0, width, height);
+
+            // تحديد النطاق
+            const min = Math.min(...data);
+            const max = Math.max(...data);
+            const range = max - min;
+
+            // الرسم
+            ctx.beginPath();
+            ctx.strokeStyle = data[data.length-1] >= data[0] ? '#00d09c' : '#ff4d4d';
+            ctx.lineWidth = 2;
+
+            data.forEach((price, index) => {
+                const x = (index / (data.length - 1)) * width;
+                // عكس Y لأن 0 في الأعلى
+                const y = height - ((price - min) / range) * (height - 40) - 20; 
+                
+                if (index === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+
+            ctx.stroke();
+
+            // تدرج لوني تحت الخط
+            ctx.lineTo(width, height);
+            ctx.lineTo(0, height);
+            ctx.fillStyle = data[data.length-1] >= data[0] ? 'rgba(0, 208, 156, 0.1)' : 'rgba(255, 77, 77, 0.1)';
+            ctx.fill();
+        }
+
+        // إعادة رسم الرسم البياني عند تغير حجم النافذة
+        window.addEventListener('resize', () => {
+            renderChart('marketChart', 'BTC');
+            renderChart('tradeChart', state.selectedCoin);
+        });
+
+        // بدء التشغيل
+        init();
+
+    </script>
+</body>
+  </html>
